@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08080c" />
+    <meta name="color-scheme" content="dark" />
+    <title>Mega Store — Tecnologia, casa e moda com entrega rápida</title>
+    <meta name="description" content="Mega Store: eletrônicos, celulares, informática, casa, moda e mais. Ofertas do dia, frete grátis acima de R$ 199, parcelamento em até 12x e atendimento 24h." />
+    <link rel="canonical" href="https://mega-store.example/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mega Store" />
+    <meta property="og:title" content="Mega Store — Tecnologia, casa e moda com entrega rápida" />
+    <meta property="og:description" content="Ofertas do dia, frete grátis acima de R$ 199 e parcelamento em até 12x." />
+    <meta property="og:image" content="/og-cover.svg" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "OnlineStore",
+        "name": "Mega Store",
+        "url": "https://mega-store.example/",
+        "logo": "https://mega-store.example/icon.svg",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://mega-store.example/busca?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Boot splash: pintado antes do JS para que a animação de entrada comece no primeiro frame -->
+    <div id="boot" aria-hidden="true">
+      <div class="boot-logo">
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#bg)" />
+          <path d="M13 33V15h5l6 9 6-9h5v18h-5v-9l-6 8.5L18 24v9h-5z" fill="#fff" />
+          <defs>
+            <linearGradient id="bg" x1="2" y1="2" x2="46" y2="46">
+              <stop stop-color="#8b5cf6" /><stop offset="1" stop-color="#6d28d9" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>MEGA<b>STORE</b></span>
+      </div>
+      <div class="boot-bar"><i></i></div>
+    </div>
+    <style>
+      #boot{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:22px;background:#08080c;transition:opacity .45s ease,visibility .45s}
+      #boot.done{opacity:0;visibility:hidden;pointer-events:none}
+      .boot-logo{display:flex;align-items:center;gap:12px;font:800 20px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;color:#fff;animation:bootIn .5s cubic-bezier(.22,1,.36,1) both}
+      .boot-logo b{font-weight:400;color:#a78bfa}
+      .boot-bar{width:170px;height:3px;border-radius:99px;background:#1c1c26;overflow:hidden}
+      .boot-bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#c084fc);animation:bootSlide 1s ease-in-out infinite}
+      @keyframes bootIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+      @keyframes bootSlide{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+      @media (prefers-reduced-motion: reduce){.boot-logo,.boot-bar i{animation:none}.boot-bar i{width:100%}}
+    </style>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
