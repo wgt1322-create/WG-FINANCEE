@@ -2,15 +2,26 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { dealsOfTheDay } from '@/data/products';
+import { categoryBySlug } from '@/data/categories';
 import { ProductMedia } from '@/components/product/ProductMedia';
 import { brl, discountPercent, installment } from '@/lib/format';
 import { heroBenefits } from '@/data/site';
 import { Icon } from '@/components/ui/Icon';
 import { cn, prefersReducedMotion } from '@/lib/utils';
+import type { Product } from '@/types';
 
-const SLIDES = dealsOfTheDay.slice(0, 5).map((p, i) => ({
+/** Selo do slide — derivado das tags reais do produto, nunca de um índice fixo. */
+function eyebrowFor(product: Product): string {
+  if (product.tags.includes('ultimas-unidades')) return 'ÚLTIMAS UNIDADES';
+  if (product.tags.includes('novidade')) return 'LANÇAMENTO';
+  if (product.tags.includes('mais-vendido')) return 'MAIS VENDIDO';
+  if (discountPercent(product.price, product.oldPrice) >= 30) return 'OFERTA RELÂMPAGO';
+  return (categoryBySlug.get(product.categorySlug)?.name ?? 'OFERTA DO DIA').toUpperCase();
+}
+
+const SLIDES = dealsOfTheDay.slice(0, 5).map((p) => ({
   product: p,
-  eyebrow: ['HEADSET GAMER', 'OFERTA RELÂMPAGO', 'LANÇAMENTO', 'MAIS VENDIDO', 'ÚLTIMAS UNIDADES'][i % 5],
+  eyebrow: eyebrowFor(p),
   title: p.name,
   subtitle: p.highlights[0] ?? 'Qualidade e desempenho para o seu dia a dia.',
 }));

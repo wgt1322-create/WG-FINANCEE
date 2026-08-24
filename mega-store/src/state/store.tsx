@@ -200,25 +200,37 @@ const StoreContext = createContext<StoreValue | null>(null);
 
 const STORAGE_KEY = 'state:v1';
 
+/**
+ * Lê o estado salvo de forma síncrona, no próprio initializer do useReducer.
+ * Isso garante que a primeira renderização já nasce com o estado correto —
+ * sem essa lazy init, um efeito de "hidratação" rodando depois da primeira
+ * renderização cria uma janela em que o efeito de persistência (que roda no
+ * mesmo commit) grava o estado inicial vazio por cima do localStorage,
+ * apagando o carrinho salvo antes da hidratação real chegar. Isso piora sob
+ * o StrictMode do React em desenvolvimento, que invoca os efeitos duas
+ * vezes: a segunda leitura já encontra o localStorage esvaziado pela
+ * primeira, perdendo os dados definitivamente.
+ */
+function loadInitialState(): PersistedState {
+  const saved = readLS<PersistedState | null>(STORAGE_KEY, null);
+  return saved ? { ...initialState, ...saved } : initialState;
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [state, dispatch] = useReducer(reducer, undefined, loadInitialState);
   const [ui, setUiState] = useState<UiState>({
     cartOpen: false, searchOpen: false, chatOpen: false, aiOpen: false,
     menuOpen: false, imageSearchOpen: false, quickView: null,
   });
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const cartIconRef = useRef<HTMLElement | null>(null);
-  const hydrated = useRef(false);
 
   useEffect(() => {
-    const saved = readLS<PersistedState | null>(STORAGE_KEY, null);
-    dispatch({ t: 'hydrate', state: saved ? { ...initialState, ...saved } : initialState });
-    hydrated.current = true;
     dispatch({ t: 'visit' });
   }, []);
 
   useEffect(() => {
-    if (hydrated.current) writeLS(STORAGE_KEY, state);
+    writeLS(STORAGE_KEY, state);
   }, [state]);
 
   const setUi = useCallback((patch: Partial<UiState>) => setUiState((prev) => ({ ...prev, ...patch })), []);
