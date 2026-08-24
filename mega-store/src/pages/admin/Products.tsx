@@ -5,6 +5,7 @@ import { AdminHeader, DataTable, DemoNotice, Panel } from '@/components/admin/co
 import { products as sourceProducts } from '@/data/products';
 import { Badge, Button } from '@/components/ui/primitives';
 import { ProductMedia } from '@/components/product/ProductMedia';
+import { ProductImageManager } from '@/components/admin/ProductImageManager';
 import { Modal } from '@/components/ui/Modal';
 import { brl } from '@/lib/format';
 import { useStore } from '@/state/store';
@@ -107,10 +108,7 @@ function ProductForm({ product, onSave, onCancel }: { product: Product; onSave: 
       onSubmit={(e) => { e.preventDefault(); onSave({ name, brand, price: Number(price), oldPrice: oldPrice ? Number(oldPrice) : undefined, stock: Number(stock) }); }}
       className="space-y-4 p-5"
     >
-      <div className="flex items-center gap-3">
-        <span className="grid size-16 place-items-center overflow-hidden rounded-lg bg-ink-900"><ProductMedia product={product} className="size-full object-contain p-2" /></span>
-        <Button type="button" variant="outline" size="sm">Alterar imagens</Button>
-      </div>
+      <ProductImageManager product={product} />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2"><label className="label">Nome do produto</label><input value={name} onChange={(e) => setName(e.target.value)} className="field" /></div>
         <div><label className="label">Marca</label><input value={brand} onChange={(e) => setBrand(e.target.value)} className="field" /></div>

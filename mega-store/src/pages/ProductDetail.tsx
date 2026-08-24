@@ -15,7 +15,7 @@ import { Accordion } from '@/components/ui/Accordion';
 import { Rating } from '@/components/ui/primitives';
 import { EmptyState } from '@/components/ui/primitives';
 import { Icon } from '@/components/ui/Icon';
-import { useRecentlyViewed } from '@/state/store';
+import { useProductImages, useRecentlyViewed } from '@/state/store';
 import { SITE } from '@/data/site';
 import { track } from '@/services/analytics';
 
@@ -27,6 +27,7 @@ export default function ProductDetail() {
   const [thumb, setThumb] = useState(0);
   const mediaRef = useRef<HTMLDivElement>(null);
   const recent = useRecentlyViewed();
+  const productImages = useProductImages(product?.id ?? '');
 
   useEffect(() => {
     if (!product) return;
@@ -55,7 +56,7 @@ export default function ProductDetail() {
   const category = categoryBySlug.get(product.categorySlug);
   const subcategory = product.subcategorySlug ? subcategoryBySlug.get(product.subcategorySlug) : undefined;
   const variant = product.variants.find((v) => v.id === variantId);
-  const thumbs = [product.art, product.art, product.art, product.art];
+  const thumbs = productImages.hasCustomImages ? productImages.images : [product.art, product.art, product.art, product.art];
   const related = relatedProducts(product, 12);
 
   const productJsonLd = {
@@ -115,7 +116,7 @@ export default function ProductDetail() {
                 aria-current={thumb === i}
                 className={`grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg border bg-ink-900 transition ${thumb === i ? 'border-brand-500' : 'border-line hover:border-mute'}`}
               >
-                <ProductMedia product={product} palette={variant?.palette} className="size-full object-contain p-1" />
+                <ProductMedia product={product} palette={variant?.palette} index={i} className="size-full object-contain p-1" />
               </button>
             ))}
           </div>
@@ -123,7 +124,7 @@ export default function ProductDetail() {
           {/* Mídia principal */}
           <div className="order-1 lg:order-2">
             <div ref={mediaRef} className="product-media grid aspect-square place-items-center rounded-2xl">
-              <ProductMedia product={product} palette={variant?.palette} className="size-full object-contain p-10" eager />
+              <ProductMedia product={product} palette={variant?.palette} index={thumb} className="size-full object-contain p-10" eager />
             </div>
 
             <div className="mt-5">

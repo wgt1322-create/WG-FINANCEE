@@ -8,6 +8,7 @@ import { coupons as allCoupons } from '@/data/site';
 import { demoAddresses, demoOrders, demoUser, trackingFor } from '@/data/account';
 import { readLS, writeLS } from '@/lib/storage';
 import { uid } from '@/lib/utils';
+import { MAX_IMAGES_PER_PRODUCT } from '@/lib/imageUpload';
 import { track } from '@/services/analytics';
 import { SITE } from '@/data/site';
 
@@ -28,12 +29,15 @@ interface PersistedState {
   stockAlerts: string[];
   seenIntro: boolean;
   visits: number;
+  /** Fotos reais enviadas pelo admin (data URLs), por produto — primeira = capa. Ver src/lib/imageUpload.ts. */
+  productImages: Record<string, string[]>;
 }
 
 const initialState: PersistedState = {
   cart: [], wishlist: [], compare: [], recent: [], recentSearches: [],
   couponCode: null, user: null, addresses: [], orders: [],
   priceAlerts: [], stockAlerts: [], seenIntro: false, visits: 0,
+  productImages: {},
 };
 
 type Action =
@@ -59,7 +63,12 @@ type Action =
   | { t: 'alert/price-remove'; productId: string }
   | { t: 'alert/stock'; productId: string }
   | { t: 'intro/seen' }
-  | { t: 'visit' };
+  | { t: 'visit' }
+  | { t: 'images/set'; productId: string; images: string[] }
+  | { t: 'images/remove'; productId: string; index: number }
+  | { t: 'images/cover'; productId: string; index: number }
+  | { t: 'images/move'; productId: string; from: number; to: number }
+  | { t: 'images/reset'; productId: string };
 
 const sameLine = (a: CartLine, productId: string, variantId?: string) =>
   a.productId === productId && (a.variantId ?? '') === (variantId ?? '');
@@ -165,6 +174,34 @@ function reducer(state: PersistedState, action: Action): PersistedState {
       return { ...state, seenIntro: true };
     case 'visit':
       return { ...state, visits: state.visits + 1 };
+
+    case 'images/set':
+      return { ...state, productImages: { ...state.productImages, [action.productId]: action.images.slice(0, MAX_IMAGES_PER_PRODUCT) } };
+    case 'images/remove': {
+      const list = (state.productImages[action.productId] ?? []).filter((_, i) => i !== action.index);
+      const productImages = { ...state.productImages };
+      if (list.length) productImages[action.productId] = list;
+      else delete productImages[action.productId];
+      return { ...state, productImages };
+    }
+    case 'images/cover': {
+      const list = state.productImages[action.productId] ?? [];
+      if (action.index <= 0 || action.index >= list.length) return state;
+      const reordered = [list[action.index], ...list.filter((_, i) => i !== action.index)];
+      return { ...state, productImages: { ...state.productImages, [action.productId]: reordered } };
+    }
+    case 'images/move': {
+      const list = [...(state.productImages[action.productId] ?? [])];
+      if (action.from < 0 || action.from >= list.length || action.to < 0 || action.to >= list.length) return state;
+      const [moved] = list.splice(action.from, 1);
+      list.splice(action.to, 0, moved);
+      return { ...state, productImages: { ...state.productImages, [action.productId]: list } };
+    }
+    case 'images/reset': {
+      const productImages = { ...state.productImages };
+      delete productImages[action.productId];
+      return { ...state, productImages };
+    }
 
     default:
       return state;
@@ -501,4 +538,30 @@ export function useRecommended(limit = 8): Product[] {
       .slice(0, limit)
       .map((x) => x.p);
   }, [state.recent, state.wishlist, limit]);
+}
+
+/**
+ * Fotos reais do produto, enviadas pelo admin (ver ProductImageManager).
+ * Sem upload, `images` vem vazio e a loja continua usando a ilustração
+ * gerada — nenhum outro componente precisa saber a diferença.
+ */
+export function useProductImages(productId: string) {
+  const { state, dispatch, toast } = useStore();
+  const images = state.productImages[productId] ?? [];
+
+  return {
+    images,
+    hasCustomImages: images.length > 0,
+    setImages: (next: string[]) => {
+      dispatch({ t: 'images/set', productId, images: next });
+      toast({ variant: 'success', title: 'Imagens atualizadas ✓', description: `${next.length} ${next.length === 1 ? 'foto salva' : 'fotos salvas'} para este produto.` });
+    },
+    removeAt: (index: number) => dispatch({ t: 'images/remove', productId, index }),
+    makeCover: (index: number) => dispatch({ t: 'images/cover', productId, index }),
+    move: (from: number, to: number) => dispatch({ t: 'images/move', productId, from, to }),
+    reset: () => {
+      dispatch({ t: 'images/reset', productId });
+      toast({ variant: 'info', title: 'Ilustração padrão restaurada' });
+    },
+  };
 }
