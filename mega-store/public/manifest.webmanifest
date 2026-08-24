@@ -1,0 +1,24 @@
+{
+  "name": "Mega Store",
+  "short_name": "Mega",
+  "description": "Loja online de eletrônicos, casa, moda e mais.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#08080c",
+  "theme_color": "#08080c",
+  "lang": "pt-BR",
+  "categories": ["shopping", "business"],
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ofertas do dia", "url": "/ofertas" },
+    { "name": "Meu carrinho", "url": "/carrinho" },
+    { "name": "Meus pedidos", "url": "/pedidos" }
+  ]
+}

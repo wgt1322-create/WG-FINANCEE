@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630">
+      <stop stop-color="#0a0a12"/><stop offset="1" stop-color="#150f2b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.8" cy="0.2" r="0.6">
+      <stop stop-color="#7c3aed" stop-opacity=".55"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g transform="translate(90,230)">
+    <rect width="86" height="86" rx="24" fill="#7c3aed"/>
+    <path d="M22 64V26h11l12 19 12-19h11v38H57V45L45 62 33 45v19z" fill="#fff"/>
+    <text x="112" y="46" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="800" fill="#fff" letter-spacing="6">MEGA STORE</text>
+    <text x="114" y="96" font-family="Inter,Arial,sans-serif" font-size="26" fill="#a1a1aa">Tecnologia, casa e moda · frete grátis acima de R$ 199</text>
+  </g>
+</svg>
